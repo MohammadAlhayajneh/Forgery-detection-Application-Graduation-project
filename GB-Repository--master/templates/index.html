@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imag Forgery Detection Using AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+
+        #background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(76, 29, 149, 0.95) 60%, rgba(236, 72, 153, 0.15) 100%);
+            box-shadow: 0 8px 32px 0 rgba(76, 29, 149, 0.37);
+            border-radius: 2rem;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+            backdrop-filter: blur(16px) saturate(180%);
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .image-container {
+            max-width: 1000px;
+            max-height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(120deg, rgba(236, 72, 153, 0.08) 0%, rgba(76, 29, 149, 0.7) 100%);
+            border-radius: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(236, 72, 153, 0.18);
+            transition: box-shadow 0.3s;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 0rem;
+            box-shadow: 0 2px 8px 0 rgba(236, 72, 153, 0.10);
+        }
+
+        button {
+            border: 0px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white">
+    <div class="content-wrapper">
+        <div class="card p-8 rounded-xl shadow-2xl w-full max-w-full mb-8">
+            <div class="text-center mb-8">
+                <svg class="mx-auto h-12 w-auto text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h1 class="text-3xl font-bold text-cyan-400 mt-2">Forgery Detection</h1>
+                <p class="text-gray-400 mt-1">Using Artificial Intelligence</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" action="/" class="space-y-6">
+                <div class="mb-6">
+                    <label for="file" class="block text-gray-300 text-base font-semibold mb-2 tracking-wide">
+                        <span class="inline-block align-middle mr-1">
+                            <svg class="w-5 h-5 text-cyan-400 inline" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.172 7l-6.586 6.586a2 2 0 002.828 2.828l6.586-6.586a2 2 0 00-2.828-2.828z" />
+                            </svg>
+                        </span>
+                        Choose an Image to Analyze
+                    </label>
+                    <input type="file" name="file" accept="image/*" required id="file"
+                        class="shadow-lg appearance-none border border-cyan-400/30 rounded-xl w-full py-3 px-4 text-gray-200 leading-tight focus:outline-none focus:shadow-outline bg-gray-800 bg-opacity-70 focus:border-cyan-400 transition duration-200">
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <button type="submit"
+                        class="relative flex items-center justify-center gap-2 transition duration-300 ease-in-out transform hover:scale-105 bg-gradient-to-r from-indigo-600 via-violet-500 to-pink-500 hover:from-indigo-700 hover:to-pink-600 text-white font-bold py-3 px-6 rounded-xl shadow-2xl focus:outline-none focus:ring-4 focus:ring-pink-300 w-full backdrop-blur-md bg-opacity-80 border border-pink-400/30">
+                        <svg class="w-6 h-6 text-white opacity-80" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                        <span class="tracking-wide drop-shadow-lg">Analyze Image</span>
+                        <span id="spinner" class="hidden absolute left-4">
+                            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                            </svg>
+                        </span>
+                    </button>
+                    <div class="flex items-center justify-center">
+                        <span
+                            class="h-px w-1/2 bg-gradient-to-r from-cyan-400/30 via-gray-600/30 to-purple-400/30"></span>
+                    </div>
+                </div>
+
+                {% if error %}
+                    <div class="mt-4 p-3 bg-red-600 bg-opacity-75 border border-red-500 rounded-lg shadow">
+                        <p class="text-red-100 text-sm font-semibold">{{ error }}</p>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if original_image %}
+            <div
+                class="card p-8 rounded-xl shadow-2xl w-full max-w-full mb-8 backdrop-blur-md bg-opacity-80 border border-pink-400/30">
+                {% if result %}
+                    <div class="flex justify-center mb-8">
+                        <div
+                            class="rounded-lg shadow-lg bg-gradient-to-r {% if ela_image and overlay_image %} from-pink-700 via-pink-500 to-pink-400 bg-opacity-90 border border-pink-400 {% else %} from-green-700 via-green-500 to-green-400 bg-opacity-90 border border-green-400 {% endif %} px-6 py-3 w-full max-w-4xl text-center mx-auto">
+                            <div class="p-2 rounded transition duration-300 ease-in-out">
+                                <p class="text-base font-semibold text-white tracking-wide drop-shadow">{{ result }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                {% if ela_image and overlay_image %}
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold text-green-400 mb-4 tracking-wide">Image</h3>
+                            <div
+                                class="image-container rounded-lg shadow-lg border border-green-400 hover:shadow-2xl transition duration-300">
+                                <img src="{{ url_for('uploads', filename=original_image) }}" alt="Original Image"
+                                    class="max-w-full max-h-full w-auto h-auto object-contain hover:scale-105 transition duration-300">
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold text-yellow-400 mb-4 tracking-wide">Error Level Analysis (ELA)</h3>
+                            <div
+                                class="image-container rounded-lg shadow-lg border border-yellow-500 hover:shadow-2xl transition duration-300">
+                                <img src="{{ url_for('uploads', filename=ela_image) }}" alt="ELA Image"
+                                    class="max-w-full max-h-full w-auto h-auto object-contain hover:scale-105 transition duration-300">
+                            </div>
+                            <p class="mt-3 text-gray-400 text-sm italic">This image illustrates compression differences that may
+                                indicate a modification</p>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold text-red-400 mb-4 tracking-wide">Potential Manipulation Areas</h3>
+                            <div
+                                class="image-container rounded-lg shadow-lg border border-red-500 hover:shadow-2xl transition duration-300">
+                                <img src="{{ url_for('uploads', filename=overlay_image) }}" alt="Overlay Image"
+                                    class="max-w-full max-h-full w-auto h-auto object-contain hover:scale-105 transition duration-300">
+                            </div>
+                            <p class="mt-3 text-gray-400 text-sm italic">Suspicious areas may appear in red</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="flex justify-center">
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold text-green-400 mb-4 tracking-wide">Image</h3>
+                            <div
+                                class="image-container rounded-lg shadow-lg border border-green-500 mx-auto hover:shadow-2xl transition duration-300">
+                                <img src="{{ url_for('uploads', filename=original_image) }}" alt="Original Image"
+                                    class="max-w-full max-h-full w-auto h-auto object-contain hover:scale-105 transition duration-300">
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <video autoplay loop muted id="background-video">
+            <source src="{{ url_for('static', filename='background-video.mp4') }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <script>
+        const backgroundVideo = document.getElementById("background-video");
+
+        backgroundVideo.addEventListener("loadstart", function () {
+            this.play().catch(e => console.log("Video autoplay prevented:", e));
+        });
+
+        backgroundVideo.addEventListener("error", function () {
+            console.log("Background video failed to load");
+            this.style.display = "none";
+        });
+
+        const form = document.querySelector("form");
+        const submitButton = form.querySelector("button[type='submit']");
+
+        form.addEventListener("submit", function () {
+            submitButton.textContent = "Analysis in progress...";
+            submitButton.disabled = true;
+            submitButton.classList.add("opacity-50", "cursor-not-allowed");
+        });
+
+        form.addEventListener("submit", function () {
+            submitButton.textContent = "";
+            document.getElementById("spinner").classList.remove("hidden");
+            submitButton.disabled = true;
+            submitButton.classList.add("opacity-50", "cursor-not-allowed");
+        });
+
+        const fileInput = document.getElementById("file");
+        fileInput.addEventListener("change", function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const maxSize = 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert("File is too big, choose a file smaller than 10MiB.");
+                    this.value = "";
+                    return;
+                }
+
+                const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/tiff", "image/bmp"];
+                if (!allowedTypes.includes(file.type)) {
+                    alert("This file type is not allowed, please chose a picture (JPG, PNG, TIFF, BMP).");
+                    this.value = "";
+                    return;
+                }
+            }
+
+        });
+    </script>
+</body>
+
+</html>
